@@ -19,7 +19,6 @@ import {
 import {
   FileText,
   Users,
-  GraduationCap,
   Layers,
   Sparkles,
   TrendingUp,
@@ -129,17 +128,17 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ report, onFilterCh
           </div>
         </div>
 
-        {/* Carreras Académicas */}
+        {/* Ítems en el repositorio */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Carreras FCyT</span>
-            <GraduationCap className="w-4 h-4 text-amber-600" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Ítems en el repositorio</span>
+            <Layers className="w-4 h-4 text-amber-600" />
           </div>
           <div className="mt-2">
             <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono">
-              {kpis.totalCareers}
+              {report.totalAvailableInDb}
             </div>
-            <p className="text-[10px] text-slate-500 mt-0.5">Ingenierías y departamentos</p>
+            <p className="text-[10px] text-slate-500 mt-0.5">Registros almacenados en DSpace</p>
           </div>
         </div>
 

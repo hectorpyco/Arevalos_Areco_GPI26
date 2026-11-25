@@ -355,6 +355,10 @@ export default function HomePage() {
                   </a>
                 </div>
 
+                <p className="mt-2.5 text-[10px] leading-relaxed text-slate-400">
+                  Proyecto final de la materia Gestión de Proyectos Informáticos (GPI), 2026. 5.º año de Ingeniería Informática, FCyT–UNCA. Mantenido mediante un fork académico por el docente de la materia, Prof. Ing. Héctor Estigarribia.
+                </p>
+
                 <div className="mt-2.5 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
                   <div className="flex items-center gap-2.5">
                     <button

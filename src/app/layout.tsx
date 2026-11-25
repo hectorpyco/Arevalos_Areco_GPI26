@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Dashboard Analítico FCyT - UNCA | Repositorio DSpace',
+  title: 'Estadísticas Repositorio FCyT UNCA | DSpace',
   description:
     'Sistema de Inteligencia Institucional y Dashboard Estadístico para el Repositorio DSpace de la Facultad de Ciencias y Tecnologías (FCyT) - Universidad Nacional de Caaguazú. Desarrollado por Wilson Javier Arévalos Peralta y Jorge Ronaldo Areco Falcón.',
   keywords: [
