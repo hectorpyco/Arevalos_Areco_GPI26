@@ -126,11 +126,8 @@ export const Header: React.FC<HeaderProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-black text-base sm:text-lg text-slate-900 tracking-tight leading-tight">
-                  Estadísticas Repositorio FCyT UNCA
+                  Estadísticas del Repositorio Institucional
                 </h1>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#1b60b8]/10 text-[#1b60b8] border border-[#1b60b8]/30">
-                  OAI-PMH
-                </span>
               </div>
               <p className="text-[11px] text-slate-500 font-medium">
                 Facultad de Ciencias y Tecnologías • UNCA ({totalRecordsCount} documentos)
