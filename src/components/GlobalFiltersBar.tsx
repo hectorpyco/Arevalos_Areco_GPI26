@@ -147,18 +147,18 @@ export const GlobalFiltersBar: React.FC<GlobalFiltersBarProps> = ({
       {/* Selectores de Filtros Facetados */}
       {isExpanded && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1 text-xs animate-fadeIn">
-        {/* 1. Carrera / Departamento */}
+        {/* 1. Comunidad */}
         <div>
           <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1 flex items-center gap-1">
             <GraduationCap className="w-3 h-3 text-purple-600" />
-            Carrera
+            Comunidad
           </label>
           <select
             value={filters.career || 'all'}
             onChange={(e) => setFilters((prev) => ({ ...prev, career: e.target.value }))}
             className="w-full bg-slate-50 text-slate-800 py-1.5 px-2 rounded-xl border border-slate-200 focus:ring-1 focus:ring-blue-500 font-medium text-xs"
           >
-            <option value="all">Todas las Carreras</option>
+            <option value="all">Todas las comunidades</option>
             {availableCareers.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -285,7 +285,7 @@ export const GlobalFiltersBar: React.FC<GlobalFiltersBarProps> = ({
 
           {filters.career && filters.career !== 'all' && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-semibold">
-              Carrera: {filters.career}
+              Comunidad: {filters.career}
               <button onClick={() => removeFilter('career')} className="hover:text-purple-950">
                 <X className="w-3 h-3" />
               </button>

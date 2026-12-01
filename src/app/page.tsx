@@ -180,9 +180,9 @@ export default function HomePage() {
         lastSyncAt={lastSyncAt}
       />
 
-      {/* Barra de Filtros Globales Sticky (Permanece fija/estática al hacer scroll) */}
+      {/* La barra de filtros solo permanece fija en pantallas medianas y grandes */}
       <div
-        className="sticky z-30 w-full bg-slate-50/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all"
+        className="md:sticky z-30 w-full bg-slate-50/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all"
         style={{ top: 'var(--header-height, 92px)' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-3">
