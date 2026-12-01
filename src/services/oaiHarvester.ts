@@ -163,12 +163,15 @@ export function parseOaiDimRecord(rawRecord: any): RepositoryRecord | null {
   const title = getFields('title')[0] || getAnyQualifier('title')[0] || 'Sin título';
   const authors = getFields('contributor', 'author');
   const advisors = getFields('contributor', 'advisor');
+  const citation = getFields('identifier', 'citation').join('\n\n').trim();
   const dateIssued = getFields('date', 'issued')[0] || getFields('date', 'accessioned')[0] || '';
 
   const yearMatch = dateIssued.match(/\d{4}/);
   const year = yearMatch ? parseInt(yearMatch[0], 10) : null;
 
-  const abstract = getFields('description', 'abstract')[0] || getFields('description')[0] || '';
+  const additionalDescriptionFields = getFields('description');
+  const abstract = getFields('description', 'abstract')[0] || additionalDescriptionFields[0] || '';
+  const descriptions = additionalDescriptionFields.filter((description) => description !== abstract);
   const allSubjects = getAnyQualifier('subject');
   const rawType = getFields('type')[0] || getAnyQualifier('type')[0] || 'Thesis';
   const uri = getFields('identifier', 'uri')[0] || getAnyQualifier('identifier')[0] || '';
@@ -263,6 +266,7 @@ export function parseOaiDimRecord(rawRecord: any): RepositoryRecord | null {
     datestamp,
     handle,
     title,
+    ...(citation ? { citation } : {}),
     authors,
     advisors,
     dateIssued,
@@ -277,6 +281,7 @@ export function parseOaiDimRecord(rawRecord: any): RepositoryRecord | null {
     researchLine,
     ods,
     abstract,
+    descriptions,
     language,
     uri: uri || (handle ? `https://publicaciones.fctunca.edu.py/handle/${handle}` : ''),
     pdfUrl,

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { RepositoryRecord, SyncLog } from '@/types/oai';
+import citationDataset from '@/data/fctunca-dataset.json';
 
 const DB_FILE_PATH = path.join(process.cwd(), 'src/data/repository-db.json');
 const LOGS_FILE_PATH = path.join(process.cwd(), 'src/data/sync-logs.json');
@@ -16,6 +17,36 @@ interface DatabaseSchema {
 let memoryDbCache: DatabaseSchema | null = null;
 let lastDbMtime = 0;
 let memoryLogsCache: SyncLog[] | null = null;
+
+interface CitationDatasetItem {
+  handle: string;
+  rawMetadata?: Record<string, unknown>;
+}
+
+const preloadedCitationByHandle = new Map<string, string>();
+for (const item of citationDataset as unknown as CitationDatasetItem[]) {
+  const metadataValue = item.rawMetadata?.['dc.identifier.citation'];
+  const citationValues = Array.isArray(metadataValue)
+    ? metadataValue
+    : metadataValue === undefined
+      ? []
+      : [metadataValue];
+  const citation = citationValues
+    .map((value) => {
+      if (typeof value === 'string') return value;
+      if (value && typeof value === 'object' && 'value' in value && typeof value.value === 'string') {
+        return value.value;
+      }
+      return '';
+    })
+    .filter(Boolean)
+    .join('\n\n')
+    .trim();
+
+  if (item.handle && citation) {
+    preloadedCitationByHandle.set(item.handle, citation);
+  }
+}
 
 /**
  * Asegura la existencia de los archivos de base de datos
@@ -73,7 +104,11 @@ export function getRepositoryDatabase(): DatabaseSchema {
  */
 export function getAllRepositoryRecords(): RepositoryRecord[] {
   const db = getRepositoryDatabase();
-  return db.records || [];
+  return (db.records || []).map((record) => {
+    if (record.citation?.trim()) return record;
+    const citation = preloadedCitationByHandle.get(record.handle);
+    return citation ? { ...record, citation } : record;
+  });
 }
 
 /**
@@ -150,6 +185,7 @@ export function upsertHarvestedRecords(
         updatedCount++;
         mergedRecords.push({
           ...incoming,
+          citation: incoming.citation || existing.citation,
           importedAt: existing.importedAt, // Conserva fecha original de importación
           updatedAt: incoming.datestamp || now,
         });
@@ -158,6 +194,7 @@ export function upsertHarvestedRecords(
         // Preserva datos existentes y actualiza si faltaba algún campo analítico
         mergedRecords.push({
           ...incoming,
+          citation: incoming.citation || existing.citation,
           importedAt: existing.importedAt,
           updatedAt: existing.updatedAt,
         });

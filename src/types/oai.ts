@@ -26,6 +26,8 @@ export interface RepositoryRecord {
   handle: string;
   /** Título del documento */
   title: string;
+  /** Cita bibliográfica provista por DSpace, si está disponible */
+  citation?: string;
   /** Lista de autores/creadores */
   authors: string[];
   /** Asesor / Tutor si está disponible */
@@ -54,6 +56,8 @@ export interface RepositoryRecord {
   ods: string[];
   /** Resumen analítico */
   abstract: string;
+  /** Descripciones adicionales del registro en DSpace (por ejemplo, miembros del tribunal) */
+  descriptions?: string[];
   /** Código de idioma (ej: spa, eng, por) */
   language: string;
   /** Enlace permanente URI (Handle) a DSpace */

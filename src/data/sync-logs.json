@@ -1,5 +1,29 @@
 [
   {
+    "id": "sync_1796129852686",
+    "timestamp": "2026-12-01T12:57:32.687Z",
+    "status": "success",
+    "recordsFound": 247,
+    "newCount": 0,
+    "updatedCount": 0,
+    "unchangedCount": 247,
+    "errorCount": 0,
+    "durationMs": 2712,
+    "details": "Sincronización completada: 0 nuevos, 0 actualizados, 247 sin cambios. Total en repositorio: 247."
+  },
+  {
+    "id": "sync_1796129141477",
+    "timestamp": "2026-12-01T12:45:41.478Z",
+    "status": "success",
+    "recordsFound": 247,
+    "newCount": 0,
+    "updatedCount": 95,
+    "unchangedCount": 152,
+    "errorCount": 0,
+    "durationMs": 2494,
+    "details": "Sincronización completada: 0 nuevos, 95 actualizados, 152 sin cambios. Total en repositorio: 247."
+  },
+  {
     "id": "sync_1793140448275",
     "timestamp": "2026-10-27T22:34:08.279Z",
     "status": "success",

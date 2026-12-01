@@ -3,12 +3,65 @@
 import React, { useState } from 'react';
 import { X, Copy, Check, Quote, ExternalLink } from 'lucide-react';
 
+type CitationStyle = 'repository' | 'apa' | 'ieee' | 'bibtex';
+
+function splitAuthorName(author: string) {
+  const normalized = author.trim().replace(/\s+/g, ' ');
+  const commaIndex = normalized.indexOf(',');
+
+  if (commaIndex >= 0) {
+    return {
+      surname: normalized.slice(0, commaIndex).trim(),
+      givenNames: normalized.slice(commaIndex + 1).trim(),
+    };
+  }
+
+  const nameParts = normalized.split(' ');
+  if (nameParts.length < 2) {
+    return { surname: normalized, givenNames: '' };
+  }
+
+  return {
+    surname: nameParts.pop() || '',
+    givenNames: nameParts.join(' '),
+  };
+}
+
+function formatInitials(givenNames: string) {
+  return givenNames
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((name) => name.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, '').charAt(0).toLocaleUpperCase())
+    .filter(Boolean)
+    .map((initial) => `${initial}.`)
+    .join(' ');
+}
+
+function formatAuthors(authors: string[], style: 'apa' | 'ieee') {
+  if (authors.length === 0) return 'Autor desconocido';
+
+  const formattedAuthors = authors.map((author) => {
+    const { surname, givenNames } = splitAuthorName(author);
+    const initials = formatInitials(givenNames);
+    if (!initials) return surname || author.trim();
+    return style === 'apa' ? `${surname}, ${initials}` : `${initials} ${surname}`;
+  });
+
+  if (formattedAuthors.length === 1) return formattedAuthors[0];
+  const lastAuthor = formattedAuthors[formattedAuthors.length - 1];
+  const precedingAuthors = formattedAuthors.slice(0, -1).join(', ');
+  return style === 'apa'
+    ? `${precedingAuthors}, & ${lastAuthor}`
+    : `${precedingAuthors}, and ${lastAuthor}`;
+}
+
 interface CitationModalProps {
   publication: {
     title: string;
     authors: string[];
     year: number | null;
     docType: string;
+    citation?: string;
     uri?: string;
     handleUrl?: string;
   } | null;
@@ -21,29 +74,30 @@ export const CitationModal: React.FC<CitationModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const [style, setStyle] = useState<'apa' | 'ieee' | 'bibtex'>('apa');
+  const [style, setStyle] = useState<CitationStyle | null>(null);
   const [copied, setCopied] = useState(false);
 
   if (!isOpen || !publication) return null;
 
+  const activeStyle = style || (publication.citation?.trim() ? 'repository' : 'apa');
   const docUrl = publication.uri || publication.handleUrl || 'https://publicaciones.fctunca.edu.py';
 
   // Formato APA 7ma Edición
   const formatAPA = () => {
-    const authorsStr = publication.authors.join(', ');
+    const authorsStr = formatAuthors(publication.authors, 'apa');
     const yearStr = publication.year ? `(${publication.year})` : '(s.f.)';
     return `${authorsStr} ${yearStr}. ${publication.title} [${publication.docType}, Facultad de Ciencias y Tecnologías, Universidad Nacional de Caaguazú]. Repositorio Institucional FCyT UNCA. ${docUrl}`;
   };
 
   // Formato IEEE
   const formatIEEE = () => {
-    const authorsStr = publication.authors.join(', ');
+    const authorsStr = formatAuthors(publication.authors, 'ieee');
     return `${authorsStr}, "${publication.title}," ${publication.docType}, Fac. Ciencias y Tecnologías, Univ. Nac. de Caaguazú, Coronel Oviedo, Paraguay, ${publication.year || 's.f.'}. [En línea]. Disponible en: ${docUrl}`;
   };
 
   // Formato BibTeX
   const formatBibTeX = () => {
-    const firstAuthor = (publication.authors[0] || 'autor').split(' ')[0].toLowerCase().replace(/[^a-z]/g, '');
+    const firstAuthor = splitAuthorName(publication.authors[0] || 'autor').surname.toLowerCase().replace(/[^a-z]/g, '');
     const bibKey = `${firstAuthor}${publication.year || 'sf'}_fcyt`;
     return `@thesis{${bibKey},
   title     = {${publication.title}},
@@ -57,8 +111,9 @@ export const CitationModal: React.FC<CitationModalProps> = ({
   };
 
   const getCitationText = () => {
-    if (style === 'apa') return formatAPA();
-    if (style === 'ieee') return formatIEEE();
+    if (activeStyle === 'repository') return publication.citation || '';
+    if (activeStyle === 'apa') return formatAPA();
+    if (activeStyle === 'ieee') return formatIEEE();
     return formatBibTeX();
   };
 
@@ -88,10 +143,20 @@ export const CitationModal: React.FC<CitationModalProps> = ({
 
           {/* Selector de Estilo */}
           <div className="flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+            {publication.citation?.trim() && (
+              <button
+                onClick={() => setStyle('repository')}
+                className={`flex-1 py-1.5 rounded-lg transition-all ${
+                  activeStyle === 'repository' ? 'bg-white text-blue-900 shadow-xs' : 'text-slate-600'
+                }`}
+              >
+                Cita DSpace
+              </button>
+            )}
             <button
               onClick={() => setStyle('apa')}
               className={`flex-1 py-1.5 rounded-lg transition-all ${
-                style === 'apa' ? 'bg-white text-blue-900 shadow-xs' : 'text-slate-600'
+                activeStyle === 'apa' ? 'bg-white text-blue-900 shadow-xs' : 'text-slate-600'
               }`}
             >
               APA (7ª ed.)
@@ -99,7 +164,7 @@ export const CitationModal: React.FC<CitationModalProps> = ({
             <button
               onClick={() => setStyle('ieee')}
               className={`flex-1 py-1.5 rounded-lg transition-all ${
-                style === 'ieee' ? 'bg-white text-blue-900 shadow-xs' : 'text-slate-600'
+                activeStyle === 'ieee' ? 'bg-white text-blue-900 shadow-xs' : 'text-slate-600'
               }`}
             >
               IEEE
@@ -107,7 +172,7 @@ export const CitationModal: React.FC<CitationModalProps> = ({
             <button
               onClick={() => setStyle('bibtex')}
               className={`flex-1 py-1.5 rounded-lg transition-all ${
-                style === 'bibtex' ? 'bg-white text-blue-900 shadow-xs' : 'text-slate-600'
+                activeStyle === 'bibtex' ? 'bg-white text-blue-900 shadow-xs' : 'text-slate-600'
               }`}
             >
               BibTeX
@@ -115,7 +180,7 @@ export const CitationModal: React.FC<CitationModalProps> = ({
           </div>
 
           {/* Caja con la Cita */}
-          <div className="relative bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-mono text-slate-800 leading-relaxed max-h-48 overflow-y-auto">
+          <div className="relative bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-mono text-slate-800 leading-relaxed whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
             {getCitationText()}
           </div>
 

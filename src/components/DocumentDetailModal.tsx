@@ -33,6 +33,9 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
   onOpenCitation,
 }) => {
   if (!isOpen || !document) return null;
+  const descriptions = document.descriptions?.filter(
+    (description) => typeof description === 'string' && description.trim().length > 0
+  ) || [];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fadeIn">
@@ -177,6 +180,25 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
               <p className="text-slate-700 leading-relaxed bg-slate-50/70 p-4 rounded-2xl border border-slate-100 whitespace-pre-line text-xs">
                 {document.abstract}
               </p>
+            </div>
+          )}
+
+          {descriptions.length > 0 && (
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1.5">
+                <FileText className="w-3.5 h-3.5 text-blue-600" />
+                Información adicional del repositorio
+              </span>
+              <div className="space-y-2">
+                {descriptions.map((description, index) => (
+                  <p
+                    key={`${index}-${description.slice(0, 32)}`}
+                    className="text-slate-700 leading-relaxed bg-slate-50/70 p-4 rounded-2xl border border-slate-100 whitespace-pre-line text-xs break-words"
+                  >
+                    {description.trim()}
+                  </p>
+                ))}
+              </div>
             </div>
           )}
 
